@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1",
+  "name": "awharness",
+  "description": "The Aither World super agent harness umbrella — composes awdk, awsh, cognitive bricks, awneuron, awmodel, awengine, and MicroSec behind one CLI.",
+  "url": "https://aitherium.github.io/awharness/",
+  "repository": "https://github.com/Aitherium/awharness",
+  "kind": "tool",
+  "status": "public",
+  "adopt": "Run awharness parts and awharness status to inspect installed bricks and local daemon health, or awharness up to bootstrap the full agent stack.",
+  "pairs_with": [
+    "awdk",
+    "awsh",
+    "awpredict",
+    "awm",
+    "awgraph",
+    "awrepl",
+    "awrecurse",
+    "awgit",
+    "awrise",
+    "awneuron",
+    "awmodel",
+    "awengine",
+    "awpatch"
+  ],
+  "includes": []
+}

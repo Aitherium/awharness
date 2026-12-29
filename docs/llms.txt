@@ -1,0 +1,25 @@
+# awharness
+
+> The Aither World super agent harness umbrella — composes awdk, awsh, cognitive bricks, awneuron, awmodel, awengine, and MicroSec behind one CLI.
+
+## Install
+
+```
+pip install git+https://github.com/Aitherium/awharness.git
+```
+
+## Composes with
+
+- [awdk](https://aitherium.github.io/awdk/) — Build AI agent fleets — 3 lines, any backend, local or cloud.
+- [awsh](https://aitherium.github.io/awsh/) — Your terminal answers you -- type a question where a command would go.
+- [awneuron](https://aitherium.github.io/awneuron/) — Parallel auto-firing cognitive neuron swarms across code, memory, git, world-model, routines, and MicroSec.
+- awmodel
+- awengine
+
+## Where it lives
+
+- Repo: https://github.com/Aitherium/awharness
+- Docs: https://aitherium.github.io/awharness/
+- Manifest (keys + the one-line adoption story): https://aitherium.github.io/awharness/aither-manifest.json
+
+Everything Aitherium, in one file for agents: https://aitherium.com/llms.txt

@@ -9,6 +9,7 @@ from awharness.stack import (
     StackReport,
     bring_up,
     probe_stack,
+    resolve_control_plane,
 )
 
 __version__ = "0.1.0"
@@ -21,4 +22,5 @@ __all__ = [
     "__version__",
     "bring_up",
     "probe_stack",
+    "resolve_control_plane",
 ]

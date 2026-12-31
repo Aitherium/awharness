@@ -5,9 +5,9 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from typing import Sequence
+from collections.abc import Sequence
 
-from awharness import __version__, bring_up, probe_stack
+from awharness import __version__, bring_up, probe_stack, resolve_control_plane
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -41,7 +41,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command in ("parts", "status", "doctor"):
         report = probe_stack(check_daemons=not args.no_daemons and args.command != "parts")
         if args.as_json:
-            print(json.dumps(report.to_dict(), indent=2))
+            payload = report.to_dict()
+            if args.command == "doctor":
+                payload["control_plane"] = resolve_control_plane()
+            print(json.dumps(payload, indent=2))
         else:
             print(
                 f"awharness {__version__}: "
@@ -55,6 +58,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 for dname, dinfo in report.daemons.items():
                     state = "UP" if dinfo.get("ok") else "DOWN"
                     print(f"  daemon {dname:14s}: {state} ({dinfo.get('url', '')})")
+            if args.command == "doctor":
+                cp = resolve_control_plane()
+                print(f"  control_plane : {cp['genesis_api_base']} ({cp['source']})")
         return 0
 
     if args.command == "up":

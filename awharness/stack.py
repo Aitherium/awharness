@@ -137,11 +137,15 @@ def _has_module(part_name: str, module_name: str) -> bool:
 
 
 def _is_mcp_gateway_url(url: str) -> bool:
-    parsed = urllib.parse.urlparse(url)
-    host = (parsed.hostname or "").lower()
+    try:
+        parsed = urllib.parse.urlparse(url)
+        host = (parsed.hostname or "").lower()
+        port = parsed.port
+    except ValueError:
+        return True
     if host in _MCP_ONLY_HOSTS:
         return True
-    return host in ("127.0.0.1", "localhost", "::1") and parsed.port == 8182
+    return host in ("127.0.0.1", "localhost", "::1") and port == 8182
 
 
 def resolve_control_plane() -> dict[str, Any]:
@@ -165,6 +169,8 @@ def resolve_control_plane() -> dict[str, Any]:
         or os.environ.get("AITHER_ELYSIUM_URL")
         or "https://api.aitherium.com"
     ).strip().rstrip("/")
+    if not portal or _is_mcp_gateway_url(portal):
+        portal = "https://api.aitherium.com"
     return {"genesis_api_base": f"{portal}/api/genesis", "source": "portal_default"}
 
 
@@ -174,6 +180,9 @@ def _daemon_health_url(env_var: str, default_base: str) -> str:
 
 
 def _probe_http(url: str, timeout: float = 0.8) -> dict[str, Any]:
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        return {"ok": False, "url": url, "error": "unsupported URL scheme"}
     try:
         req = urllib.request.Request(url, headers={"Accept": "application/json"})
         with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -183,7 +192,7 @@ def _probe_http(url: str, timeout: float = 0.8) -> dict[str, Any]:
             except ValueError:
                 body = {"raw": raw[:120]}
             return {"ok": resp.status == 200, "url": url, "body": body}
-    except (OSError, urllib.error.URLError) as exc:
+    except (OSError, ValueError, urllib.error.URLError) as exc:
         logger.debug("Daemon probe failed (%s): %s", url, exc)
         return {"ok": False, "url": url, "error": str(exc)}
 

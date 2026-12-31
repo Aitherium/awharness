@@ -95,11 +95,20 @@ def test_control_plane_resolution_guards_mcp_only_endpoints(monkeypatch: Any) ->
     monkeypatch.setitem(sys.modules, "adk.control_plane", None)
     monkeypatch.setenv("AITHER_GENESIS_URL", "https://mcp.aitherium.com")
     monkeypatch.setenv("AITHER_API_URL", "http://127.0.0.1:8182")
-    monkeypatch.delenv("AITHER_GATEWAY_URL", raising=False)
-    monkeypatch.setenv("AITHER_PORTAL_URL", "https://api.aitherium.com")
+    monkeypatch.setenv("AITHER_GATEWAY_URL", "http://127.0.0.1:badport")
+    monkeypatch.setenv("AITHER_PORTAL_URL", "https://mcp.aitherium.com")
     cp = resolve_control_plane()
     assert cp["genesis_api_base"] == "https://api.aitherium.com/api/genesis"
     assert cp["source"] == "portal_default"
+
+
+def test_probe_stack_rejects_non_http_daemon_scheme(monkeypatch: Any) -> None:
+    monkeypatch.setenv("AITHER_HARNESS_URL", "file:///etc/passwd")
+    monkeypatch.setenv("AITHER_WM_FAST_URL", "http://127.0.0.1:1")
+    monkeypatch.setenv("AITHER_ROUTER_URL", "http://127.0.0.1:1")
+    report = probe_stack(check_daemons=True)
+    assert report.daemons["awsh_daemon"]["ok"] is False
+    assert "scheme" in report.daemons["awsh_daemon"]["error"]
 
 
 def test_bring_up_dry_run_and_missing_adk(monkeypatch: Any) -> None:
